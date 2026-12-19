@@ -55,6 +55,7 @@ class BlePairingPeripheral(private val context: Context, sdkToken: String) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val manager = context.getSystemService(BluetoothManager::class.java)
     private val responder = PairingResponder(PairingResponder.newSession(sdkToken.trim(), BuildConfig.VERSION_NAME), sdkToken.trim())
+    private val gadgetName: String = "MuseGadget" + responder.session.nodeId.removePrefix("gadget-")
     private val lock = Any()
     private var server: BluetoothGattServer? = null
     private var tx: BluetoothGattCharacteristic? = null
@@ -89,7 +90,7 @@ class BlePairingPeripheral(private val context: Context, sdkToken: String) {
         // Muse's scanner matches the MuseGadget- name and the Link manufacturer flag
         // (meta/muse-gadget-sdk ble_server.c); without both, the scan finds nothing.
         savedAdapterName = adapter.name
-        runCatching { adapter.name = GADGET_NAME }
+        runCatching { adapter.name = gadgetName }
         val data = AdvertiseData.Builder()
             .addServiceUuid(ParcelUuid(UUID.fromString(MuseBleConstants.SERVICE_UUID)))
             .addManufacturerData(LINK_COMPANY_ID, byteArrayOf(LINK_ADV_BLE_GADGET))
